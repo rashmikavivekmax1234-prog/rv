@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin - RV Computer</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+  :root{
+    --gold:#c9a227;
+    --gold-light:#e8c96a;
+    --gold-dark:#8f7218;
+    --bg:#ffffff;
+    --bg-alt:#faf7ef;
+    --dark:#141210;
+    --text:#221f1a;
+    --muted:#6b6459;
+    --border:#e9e1cd;
+    --danger:#c0392b;
+    --danger-dark:#962d21;
+    --radius:14px;
+    --shadow:0 10px 30px rgba(20,18,16,0.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Segoe UI',Arial,Helvetica,sans-serif;background:var(--bg-alt);color:var(--text);line-height:1.6;}
+  a{text-decoration:none;color:inherit;}
+  ul{list-style:none;}
+  img{display:block;max-width:100%;}
+  .container{max-width:1180px;margin:0 auto;padding:0 24px;}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:11px 22px;border-radius:50px;font-weight:700;font-size:14px;cursor:pointer;border:2px solid transparent;transition:.2s;}
+  .btn-primary{background:linear-gradient(135deg,var(--gold-light),var(--gold));color:#1a1508;}
+  .btn-primary:hover{transform:translateY(-1px);box-shadow:0 10px 20px rgba(201,162,39,.35);}
+  .btn-outline{border-color:var(--gold);color:var(--gold-dark);background:transparent;}
+  .btn-outline:hover{background:var(--gold);color:#1a1508;}
+  .btn-danger{background:var(--danger);color:#fff;}
+  .btn-danger:hover{background:var(--danger-dark);}
+  .btn-sm{padding:7px 14px;font-size:12.5px;border-radius:8px;}
+
+  header.admin-top{background:var(--dark);color:#fff;padding:16px 0;}
+  header.admin-top .container{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;}
+  .logo{font-size:22px;font-weight:900;letter-spacing:1px;}
+  .logo span{color:var(--gold-light);}
+  .admin-badge{background:var(--gold);color:#1a1508;font-size:11px;font-weight:800;padding:3px 10px;border-radius:50px;margin-left:10px;vertical-align:middle;}
+  header.admin-top nav a{color:#ddd6c4;font-size:14px;font-weight:600;margin-left:18px;}
+  header.admin-top nav a:hover{color:var(--gold-light);}
+
+  main{padding:36px 0 70px;}
+  h1{font-size:26px;margin-bottom:6px;}
+  h2{font-size:18px;margin-bottom:16px;}
+  .subtext{color:var(--muted);font-size:14px;margin-bottom:26px;}
+
+  .notice{background:#fff8e6;border:1px solid #f0dca0;color:#6b5518;padding:14px 18px;border-radius:var(--radius);font-size:13.5px;margin-bottom:28px;}
+  .notice strong{color:#4a3a0f;}
+
+  .card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-bottom:28px;box-shadow:var(--shadow);}
+  .card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:10px;}
+
+  table{width:100%;border-collapse:collapse;font-size:14px;}
+  th{text-align:left;padding:10px 8px;border-bottom:2px solid var(--border);color:var(--muted);font-size:12.5px;text-transform:uppercase;letter-spacing:.5px;}
+  td{padding:10px 8px;border-bottom:1px solid var(--border);vertical-align:middle;}
+  .thumb{width:48px;height:48px;border-radius:8px;object-fit:cover;background:var(--bg-alt);}
+  .badge{display:inline-block;font-size:11px;font-weight:800;padding:3px 10px;border-radius:50px;background:var(--gold);color:#1a1508;}
+  .badge-muted{background:var(--bg-alt);color:var(--muted);border:1px solid var(--border);}
+  .row-actions{display:flex;gap:8px;}
+  .empty-state{text-align:center;padding:40px 0;color:var(--muted);}
+
+  form .field{margin-bottom:18px;}
+  form label{display:block;font-weight:700;font-size:13.5px;margin-bottom:6px;}
+  form .hint{color:var(--muted);font-size:12.5px;margin-top:5px;}
+  input[type=text], input[type=number], select, textarea {
+    width:100%;padding:11px 14px;border:1px solid var(--border);border-radius:8px;font-size:14px;font-family:inherit;background:#fff;color:var(--text);
+  }
+  textarea{resize:vertical;min-height:80px;}
+  input:focus, select:focus, textarea:focus{outline:none;border-color:var(--gold);}
+  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .checkbox-field{display:flex;align-items:center;gap:10px;}
+  .checkbox-field input{width:auto;}
+  .photo-row{display:flex;gap:18px;align-items:flex-start;}
+  .photo-preview{width:120px;height:120px;border-radius:10px;object-fit:cover;background:var(--bg-alt);border:1px solid var(--border);flex-shrink:0;}
+  .form-actions{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap;}
+
+  #passGate{position:fixed;inset:0;background:var(--dark);display:flex;align-items:center;justify-content:center;z-index:100;}
+  #passGate .box{background:#fff;border-radius:var(--radius);padding:36px;max-width:360px;width:90%;text-align:center;}
+  #passGate h2{margin-bottom:8px;}
+  #passGate p{color:var(--muted);font-size:13.5px;margin-bottom:18px;}
+  #passGate input{margin-bottom:14px;text-align:center;}
+  #passError{color:var(--danger);font-size:13px;margin-bottom:10px;display:none;}
+
+  @media(max-width:720px){
+    .field-row{grid-template-columns:1fr;}
+    table{font-size:12.5px;}
+    .thumb{width:36px;height:36px;}
+    th:nth-child(3), td:nth-child(3){display:none;}
+  }
+</style>
+</head>
+<body>
+
+<div id="passGate">
+  <div class="box">
+    <h2>Admin Access</h2>
+    <p>Enter the admin passcode to manage RV Computer products.</p>
+    <p id="passError">Incorrect passcode, please try again.</p>
+    <input type="text" id="passInput" placeholder="Passcode" autocomplete="off">
+    <button class="btn btn-primary" style="width:100%;justify-content:center;" id="passSubmit">Unlock</button>
+    <p class="hint" style="margin-top:14px;">Default passcode: <strong>rvadmin2026</strong></p>
+  </div>
+</div>
+
+<header class="admin-top">
+  <div class="container">
+    <div class="logo">RV <span>COMPUTER</span> <span class="admin-badge">ADMIN</span></div>
+    <nav>
+      <a href="RV-Computer-Gold.html">View Home</a>
+      <a href="RV-Computer-Products-Gold.html">View Products</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="container">
+    <h1>Manage Products</h1>
+    <p class="subtext">Add new items, edit existing ones, upload photos, and update prices for the RV Computer (Gold) site.</p>
+
+    <div class="notice">
+      <strong>Please note:</strong> this site has no server or database, so everything here is saved in this browser's local storage only. Changes you make will show up here and on this same browser whenever you preview the site, but they will not automatically appear for other visitors browsing from their own devices. If you want every visitor to see live updates, the site would need real hosting with a small backend — happy to help set that up when you're ready.
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 style="margin:0;">Product Catalog (<span id="countLabel">0</span> items)</h2>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" id="exportBtn">Export JSON</button>
+          <label class="btn btn-outline btn-sm" style="cursor:pointer;">Import JSON<input type="file" id="importFile" accept="application/json" style="display:none;"></label>
+          <button class="btn btn-danger btn-sm" id="resetBtn">Reset to Defaults</button>
+          <button class="btn btn-primary btn-sm" id="addNewBtn">+ Add New Product</button>
+        </div>
+      </div>
+      <div id="tableWrap">
+        <table>
+          <thead>
+            <tr><th>Photo</th><th>Name</th><th>Category</th><th>Price</th><th>Tag</th><th>Featured</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="prodTableBody"></tbody>
+        </table>
+        <div class="empty-state" id="emptyState" style="display:none;">No products yet. Click "Add New Product" to get started.</div>
+      </div>
+    </div>
+
+    <div class="card" id="formCard" style="display:none;">
+      <div class="card-head">
+        <h2 style="margin:0;" id="formTitle">Add New Product</h2>
+      </div>
+      <form id="productForm">
+        <input type="hidden" id="fId">
+        <div class="field">
+          <label>Product Name *</label>
+          <input type="text" id="fName" required placeholder="e.g. RV Blaze K2 Wireless Keyboard">
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Category *</label>
+            <input type="text" id="fCat" list="catList" required placeholder="e.g. Keyboards">
+            <datalist id="catList"></datalist>
+          </div>
+          <div class="field">
+            <label>Price (Rs.) *</label>
+            <input type="number" id="fPrice" required min="0" step="1" placeholder="e.g. 9500">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Tag</label>
+            <select id="fTag">
+              <option value="">None</option>
+              <option value="New">New</option>
+              <option value="Hot">Hot</option>
+              <option value="Sale">Sale</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>&nbsp;</label>
+            <div class="checkbox-field" style="margin-top:10px;">
+              <input type="checkbox" id="fFeatured">
+              <label for="fFeatured" style="margin:0;font-weight:600;">Show in "Best Sellers" on homepage</label>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Description</label>
+          <textarea id="fDesc" placeholder="Short product description shown on the buy page"></textarea>
+        </div>
+        <div class="field">
+          <label>Specifications (one per line)</label>
+          <textarea id="fSpecs" placeholder="16GB DDR5 RAM&#10;512GB NVMe SSD&#10;1 Year Warranty"></textarea>
+        </div>
+        <div class="field">
+          <label>Product Photo *</label>
+          <div class="photo-row">
+            <img id="photoPreview" class="photo-preview" src="" alt="Preview">
+            <div style="flex:1;">
+              <input type="file" id="fPhoto" accept="image/*">
+              <p class="hint">Uploaded photos are automatically resized and compressed. You can also paste an image URL below instead of uploading.</p>
+              <input type="text" id="fPhotoUrl" placeholder="https://... (optional, used if no file is uploaded)" style="margin-top:10px;">
+            </div>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="saveBtn">Add Product</button>
+          <button type="button" class="btn btn-outline" id="cancelBtn">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</main>
+
+<script src="rv-data-gold.js"></script>
+<script>
+  /* ---------- Passcode gate (not real security — just prevents casual access) ---------- */
+  const ADMIN_PASSCODE = "rvadmin2026";
+  const passGate = document.getElementById('passGate');
+  const passInput = document.getElementById('passInput');
+  const passSubmit = document.getElementById('passSubmit');
+  const passError = document.getElementById('passError');
+
+  if (sessionStorage.getItem('rv_admin_unlocked') === 'yes') {
+    passGate.style.display = 'none';
+  }
+  function tryUnlock(){
+    if (passInput.value === ADMIN_PASSCODE) {
+      sessionStorage.setItem('rv_admin_unlocked', 'yes');
+      passGate.style.display = 'none';
+    } else {
+      passError.style.display = 'block';
+    }
+  }
+  passSubmit.addEventListener('click', tryUnlock);
+  passInput.addEventListener('keydown', e => { if (e.key === 'Enter') tryUnlock(); });
+
+  /* ---------- Product management ---------- */
+  let products = loadProducts();
+  let editingId = null;
+  let currentPhotoDataURL = "";
+
+  const tableBody = document.getElementById('prodTableBody');
+  const emptyState = document.getElementById('emptyState');
+  const countLabel = document.getElementById('countLabel');
+  const formCard = document.getElementById('formCard');
+  const formTitle = document.getElementById('formTitle');
+  const catList = document.getElementById('catList');
+
+  function renderTable(){
+    countLabel.textContent = products.length;
+    if (!products.length) {
+      tableBody.innerHTML = '';
+      emptyState.style.display = 'block';
+      return;
+    }
+    emptyState.style.display = 'none';
+    tableBody.innerHTML = products.map(p => `
+      <tr>
+        <td><img class="thumb" src="${p.img}" alt="${p.name}"></td>
+        <td>${p.name}</td>
+        <td>${p.cat}</td>
+        <td>${formatPrice(p.price)}</td>
+        <td>${p.tag ? `<span class="badge">${p.tag}</span>` : `<span class="badge badge-muted">—</span>`}</td>
+        <td>${p.featured ? `<span class="badge">Yes</span>` : `<span class="badge badge-muted">No</span>`}</td>
+        <td>
+          <div class="row-actions">
+            <button class="btn btn-outline btn-sm" onclick="editProduct('${p.id}')">Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteProduct('${p.id}')">Delete</button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function refreshCatList(){
+    const cats = [...new Set(products.map(p => p.cat))];
+    catList.innerHTML = cats.map(c => `<option value="${c}">`).join('');
+  }
+
+  function resetForm(){
+    editingId = null;
+    currentPhotoDataURL = "";
+    document.getElementById('productForm').reset();
+    document.getElementById('photoPreview').src = "";
+    document.getElementById('photoPreview').style.display = 'none';
+    formTitle.textContent = "Add New Product";
+    document.getElementById('saveBtn').textContent = "Add Product";
+  }
+
+  function openForm(){
+    formCard.style.display = 'block';
+    refreshCatList();
+    formCard.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+
+  document.getElementById('addNewBtn').addEventListener('click', () => {
+    resetForm();
+    openForm();
+  });
+
+  document.getElementById('cancelBtn').addEventListener('click', () => {
+    resetForm();
+    formCard.style.display = 'none';
+  });
+
+  window.editProduct = function(id){
+    const p = products.find(x => x.id === id);
+    if (!p) return;
+    editingId = id;
+    currentPhotoDataURL = p.img;
+    document.getElementById('fId').value = p.id;
+    document.getElementById('fName').value = p.name;
+    document.getElementById('fCat').value = p.cat;
+    document.getElementById('fPrice').value = p.price;
+    document.getElementById('fTag').value = p.tag || "";
+    document.getElementById('fFeatured').checked = !!p.featured;
+    document.getElementById('fDesc').value = p.desc || "";
+    document.getElementById('fSpecs').value = (p.specs || []).join('\n');
+    document.getElementById('fPhotoUrl').value = "";
+    const preview = document.getElementById('photoPreview');
+    preview.src = p.img;
+    preview.style.display = 'block';
+    formTitle.textContent = "Edit Product: " + p.name;
+    document.getElementById('saveBtn').textContent = "Save Changes";
+    openForm();
+  };
+
+  window.deleteProduct = function(id){
+    const p = products.find(x => x.id === id);
+    if (!p) return;
+    if (!confirm(`Delete "${p.name}"? This cannot be undone.`)) return;
+    products = products.filter(x => x.id !== id);
+    saveProducts(products);
+    renderTable();
+  };
+
+  /* ---------- Photo upload with client-side compression ---------- */
+  function fileToCompressedDataURL(file, maxW, quality){
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width, h = img.height;
+          if (w > maxW) { h = Math.round(h * (maxW / w)); w = maxW; }
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = reject;
+        img.src = e.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  document.getElementById('fPhoto').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      currentPhotoDataURL = await fileToCompressedDataURL(file, 900, 0.82);
+      const preview = document.getElementById('photoPreview');
+      preview.src = currentPhotoDataURL;
+      preview.style.display = 'block';
+    } catch(err) {
+      alert("Could not load that image. Please try another file.");
+    }
+  });
+
+  document.getElementById('fPhotoUrl').addEventListener('input', (e) => {
+    const url = e.target.value.trim();
+    if (url) {
+      currentPhotoDataURL = url;
+      const preview = document.getElementById('photoPreview');
+      preview.src = url;
+      preview.style.display = 'block';
+    }
+  });
+
+  /* ---------- Save (add or edit) ---------- */
+  document.getElementById('productForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('fName').value.trim();
+    const cat = document.getElementById('fCat').value.trim();
+    const price = document.getElementById('fPrice').value;
+    const tag = document.getElementById('fTag').value;
+    const featured = document.getElementById('fFeatured').checked;
+    const desc = document.getElementById('fDesc').value.trim();
+    const specs = document.getElementById('fSpecs').value.split('\n').map(s => s.trim()).filter(Boolean);
+
+    if (!name || !cat || price === "") {
+      alert("Please fill in the required fields: Name, Category, and Price.");
+      return;
+    }
+    if (!currentPhotoDataURL) {
+      alert("Please upload a photo or paste an image URL.");
+      return;
+    }
+
+    if (editingId) {
+      const idx = products.findIndex(p => p.id === editingId);
+      if (idx !== -1) {
+        products[idx] = { ...products[idx], name, cat, price, tag, featured, desc, specs, img: currentPhotoDataURL };
+      }
+    } else {
+      const id = generateId(name, products);
+      products.push({ id, name, cat, price, tag, featured, desc, specs, img: currentPhotoDataURL });
+    }
+
+    saveProducts(products);
+    renderTable();
+    resetForm();
+    formCard.style.display = 'none';
+  });
+
+  /* ---------- Reset to defaults ---------- */
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    if (!confirm("This will erase all your changes and restore the original 12 default products. Continue?")) return;
+    products = DEFAULT_PRODUCTS.slice();
+    saveProducts(products);
+    renderTable();
+  });
+
+  /* ---------- Export / Import ---------- */
+  document.getElementById('exportBtn').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(products, null, 2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'rv-products-gold-backup.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById('importFile').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const data = JSON.parse(ev.target.result);
+        if (!Array.isArray(data)) throw new Error('Invalid format');
+        if (!confirm(`Import ${data.length} products? This will replace your current catalog.`)) return;
+        products = data;
+        saveProducts(products);
+        renderTable();
+      } catch(err) {
+        alert("That file doesn't look like a valid RV Computer products export.");
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  renderTable();
+</script>
+</body>
+</html>
